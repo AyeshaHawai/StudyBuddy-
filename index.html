@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StudyBuddy – TYIT Student Chatbot</title>
+<meta name="claude:search" content="StudyBuddy is a rule-based chatbot for IT students. You type or tap a question about AI, machine learning, deep learning, NLP or Python and get a short answer. It looks like a ruled notebook page with ink-blue and marker-yellow chat bubbles. Similar to an FAQ bot or study assistant.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#fbf8ef;--line:#dfe6f2;--ink:#1d3a8a;--ink-t:#fff;--mark:#ffe36e;--mark-t:#2a2400;--text:#1c2233;--mut:#5b6478;--card:#fffdf6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a2b;--line:#222c47;--ink:#4f73e0;--ink-t:#fff;--mark:#e8c93f;--mark-t:#1d1800;--text:#e8ecf7;--mut:#98a2bd;--card:#1b2238}}
+:root[data-theme="dark"]{--bg:#141a2b;--line:#222c47;--ink:#4f73e0;--ink-t:#fff;--mark:#e8c93f;--mark-t:#1d1800;--text:#e8ecf7;--mut:#98a2bd;--card:#1b2238}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;background:var(--card);border-inline:1px solid var(--line)}
+header{padding:14px 18px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:1.35rem;font-weight:800;color:var(--ink)}
+header p{margin:2px 0 0;color:var(--mut);font-size:.85rem}
+#log{flex:1;overflow-y:auto;padding:16px 16px 8px;background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+.m{max-width:84%;margin:0 0 12px;padding:9px 13px;border-radius:14px;line-height:1.45;font-size:.95rem;white-space:pre-line;overflow-wrap:anywhere}
+.bot{background:var(--ink);color:var(--ink-t);border-bottom-left-radius:4px}
+.me{background:var(--mark);color:var(--mark-t);margin-left:auto;border-bottom-right-radius:4px}
+.typing{opacity:.7;font-style:italic}
+#chips{display:flex;gap:8px;flex-wrap:wrap;padding:6px 16px 10px}
+.chip{font:inherit;font-size:.85rem;padding:6px 12px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.chip:hover,.chip:focus-visible{background:var(--ink);color:var(--ink-t);outline:none}
+.row{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+input{flex:1;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.send{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:10px;background:var(--mark);color:var(--mark-t);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>StudyBuddy</h1><p>SDG 4 (Quality Education): a free study helper for IT students. Ask about AI, ML, NLP or Python.</p></header>
+<div id="log" aria-live="polite"></div>
+<div id="chips"></div>
+<div class="row"><input id="in" type="text" placeholder="Type your question here" aria-label="Your question" autocomplete="off"><button class="send" id="go">Send</button></div>
+</div>
+<script>
+var CH=["What is AI?","Machine Learning","Deep Learning","NLP","Python basics","Study tips"];
+var I=[
+{k:["hi","hello","hey","namaste","good morning"],a:"Hi! I’m StudyBuddy. I can explain AI, machine learning, deep learning, NLP and Python basics. What would you like to know?"},
+{k:["deep learning","neural network","neural networks","cnn","rnn","gan","mlp"],a:"Deep learning is a part of machine learning that uses neural networks with many layers. It learns features on its own from large data.\nCommon types: FNN, CNN (images), RNN (sequences), Autoencoders and GANs."},
+{k:["machine learning","ml","supervised","unsupervised","reinforcement"],a:"Machine learning lets computers learn from data without being directly programmed.\nThree types: supervised (labeled data), unsupervised (finds hidden patterns) and reinforcement (learns by reward and penalty)."},
+{k:["nlp","natural language","tokenization","sentiment","bert","gpt"],a:"NLP (Natural Language Processing) helps computers understand human language.\nKey ideas: tokenization, Bag of Words, TF-IDF, word embeddings. Modern models like BERT and GPT power chatbots and translation."},
+{k:["python","variable","variables","loop","loops","function","functions"],a:"Python is a simple, high-level programming language used in AI, web development and automation.\nBasics: variables, data types, operators, if-elif-else, loops (for, while) and functions (def)."},
+{k:["ai","artificial intelligence"],a:"AI (Artificial Intelligence) means machines that can think, learn and make decisions like humans. Examples: voice assistants, recommendations and self-driving cars."},
+{k:["agent","agents","ai agent"],a:"An AI agent senses its environment, decides using rules or learned patterns, and then acts. Logic-based agents follow if-then rules, while learning agents improve with data."},
+{k:["chatbot","chatbots","bot"],a:"A chatbot is a program that talks with users through text or voice. I am a rule-based chatbot: I match keywords in your message to ready answers."},
+{k:["study tips","study tip","how to study","exam tips","exam","revision"],a:"Quick study tips:\n• Study in short sessions of 25 minutes with 5-minute breaks\n• Write short notes in your own words\n• Practise Python code instead of only reading it\n• Revise a little every day before exams"},
+{k:["sdg","sdg 4","quality education","sustainable"],a:"SDG 4 is Quality Education, a UN goal to give everyone inclusive and good-quality learning. StudyBuddy supports it by giving students quick, free help with their IT topics."},
+{k:["help","what can you do","topics"],a:"You can ask me about:\n• AI and AI agents\n• Machine learning\n• Deep learning\n• NLP\n• Python basics\n• Study tips and SDG 4"},
+{k:["thanks","thank you","thx"],a:"You’re welcome! Ask me anything else whenever you like."},
+{k:["bye","goodbye","see you"],a:"Bye! All the best for your studies."}
+];
+var FB="Sorry, I didn’t understand that. Try asking about AI, machine learning, deep learning, NLP or Python, or type “help”.";
+var log=document.getElementById("log"),inp=document.getElementById("in"),chips=document.getElementById("chips");
+function add(t,c){var d=document.createElement("div");d.className="m "+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function reply(q){var s=q.toLowerCase();for(var i=0;i<I.length;i++){for(var j=0;j<I[i].k.length;j++){var r=new RegExp("\\b"+I[i].k[j]+"\\b");if(r.test(s))return I[i].a}}return FB}
+function ask(q){q=q.trim();if(!q)return;add(q,"me");inp.value="";var t=add("Typing…","bot typing");setTimeout(function(){t.remove();add(reply(q),"bot")},450)}
+CH.forEach(function(c){var b=document.createElement("button");b.className="chip";b.textContent=c;b.onclick=function(){ask(c)};chips.appendChild(b)});
+document.getElementById("go").onclick=function(){ask(inp.value)};
+inp.addEventListener("keydown",function(e){if(e.key==="Enter")ask(inp.value)});
+add("Hi! I’m StudyBuddy, your study helper. Tap a topic below or type your question.","bot");
+</script>
+</body>
+</html>
