@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StudyBuddy – TYIT Student Chatbot</title>
+<meta name="claude:search" content="StudyBuddy is a rule-based chatbot for IT students. You type or tap a question about AI, machine learning, deep learning, NLP or Python and get a short answer. It looks like a ruled notebook page with ink-blue and marker-yellow chat bubbles. Similar to an FAQ bot or study assistant.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#fbf8ef;--line:#dfe6f2;--ink:#1d3a8a;--ink-t:#fff;--mark:#ffe36e;--mark-t:#2a2400;--text:#1c2233;--mut:#5b6478;--card:#fffdf6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a2b;--line:#222c47;--ink:#4f73e0;--ink-t:#fff;--mark:#e8c93f;--mark-t:#1d1800;--text:#e8ecf7;--mut:#98a2bd;--card:#1b2238}}
+:root[data-theme="dark"]{--bg:#141a2b;--line:#222c47;--ink:#4f73e0;--ink-t:#fff;--mark:#e8c93f;--mark-t:#1d1800;--text:#e8ecf7;--mut:#98a2bd;--card:#1b2238}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;background:var(--card);border-inline:1px solid var(--line)}
+header{padding:14px 18px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:1.35rem;font-weight:800;color:var(--ink)}
+header p{margin:2px 0 0;color:var(--mut);font-size:.85rem}
+#log{flex:1;overflow-y:auto;padding:16px 16px 8px;background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+.m{max-width:84%;margin:0 0 12px;padding:9px 13px;border-radius:14px;line-height:1.45;font-size:.95rem;white-space:pre-line;overflow-wrap:anywhere}
+.bot{background:var(--ink);color:var(--ink-t);border-bottom-left-radius:4px}
+.me{background:var(--mark);color:var(--mark-t);margin-left:auto;border-bottom-right-radius:4px}
+.typing{opacity:.7;font-style:italic}
+#chips{display:flex;gap:8px;flex-wrap:wrap;padding:6px 16px 10px}
+.chip{font:inherit;font-size:.85rem;padding:6px 12px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.chip:hover,.chip:focus-visible{background:var(--ink);color:var(--ink-t);outline:none}
+.row{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+input{flex:1;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.send{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:10px;background:var(--mark);color:var(--mark-t);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>StudyBuddy</h1><p>SDG 4 (Quality Education): a free study helper for IT students. Ask about AI, ML, NLP or Python.</p></header>
+<div id="log" aria-live="polite"></div>
+<div id="chips"></div>
+<div class="row"><input id="in" type="text" placeholder="Type your question here" aria-label="Your question" autocomplete="off"><button class="send" id="go">Send</button></div>
+</div>
+<script>
+var CH=["What is AI?","Machine Learning","Deep Learning","NLP","Python basics","Neural networks","Prompt engineering","Study tips"];
+var I=[
+{k:["hi","hello","hey","namaste","good morning"],a:"Hi! I’m StudyBuddy. I can explain AI, machine learning, deep learning, neural networks, NLP, prompt engineering, Python and more. What would you like to know?"},
+{k:["supervised","supervised learning","classification","regression"],a:"Supervised learning trains a model on labeled data, where the correct answers are already known.\nTwo kinds: classification (gives a category, like spam or not spam) and regression (gives a number, like a house price).\nAlgorithms: Logistic Regression, Decision Tree, Random Forest, SVM, KNN, Linear Regression."},
+{k:["unsupervised","unsupervised learning","clustering","k-means","pca"],a:"Unsupervised learning works on unlabeled data and finds hidden patterns on its own.\nMain types: clustering (K-Means, Hierarchical) and dimensionality reduction (PCA).\nUses: customer segmentation, content recommendation and anomaly detection."},
+{k:["reinforcement","reinforcement learning","q-learning","reward"],a:"Reinforcement learning means an agent learns by trial and error, getting rewards for correct actions and penalties for wrong ones.\nAlgorithms: Q-Learning and Deep Q-Networks (DQN).\nUses: self-driving cars, game playing and robotics."},
+{k:["ml process","steps of machine learning","ml steps","machine learning process"],a:"The machine learning process has 5 steps:\n1. Collect data\n2. Prepare data (clean it)\n3. Choose a model\n4. Train the model\n5. Test the model on new data"},
+{k:["activation","activation function","sigmoid","relu","tanh","softmax"],a:"An activation function decides whether a neuron fires and adds non-linearity so the network can learn complex patterns.\n• Sigmoid: output between 0 and 1\n• Tanh: output between -1 and 1\n• ReLU: 0 for negative values, x for positive values (most popular)"},
+{k:["neural network","neural networks","ann","neuron","neurons","weight","weights","bias","perceptron","mlp"],a:"A neural network is inspired by the human brain. Neurons take inputs, multiply them by weights, add a bias and pass the result through an activation function.\nAn MLP (Multilayer Perceptron) has an input layer, one or more hidden layers and an output layer."},
+{k:["cnn","rnn","gan","gans","autoencoder","autoencoders","fnn","types of neural networks"],a:"Types of neural networks:\n• FNN: data flows one way, the simplest type\n• CNN: best for images\n• RNN: has memory, used for sequences like text and time series\n• Autoencoders: learn compressed data representations\n• GAN: a generator and a discriminator compete to create realistic fake data"},
+{k:["deep learning"],a:"Deep learning is a part of machine learning that uses neural networks with many layers. It learns features on its own from large data, so manual feature engineering is not needed.\nUses: image recognition, speech recognition, self-driving cars and chatbots."},
+{k:["machine learning","ml"],a:"Machine learning lets computers learn from data without being directly programmed.\nThree types: supervised (labeled data), unsupervised (finds hidden patterns) and reinforcement (learns by reward and penalty).\nUses: spam filters, recommendations and fraud detection."},
+{k:["tokenization","tokenisation","stemming","bag of words","tf-idf","tfidf","embedding","embeddings","word embeddings"],a:"Key NLP techniques:\n• Tokenization: breaking text into words or tokens\n• Stemming: reducing words to their root form\n• Bag of Words: counting how often words appear\n• TF-IDF: finds important words in a text\n• Word embeddings: represent words as numbers that capture meaning"},
+{k:["bert","gpt","transformer","transformers","chatgpt"],a:"BERT and GPT are modern NLP models built on the Transformer architecture. BERT understands the context of words in both directions, while GPT generates human-like text. ChatGPT is based on GPT."},
+{k:["nlp","natural language"],a:"NLP (Natural Language Processing) helps computers understand human language.\nTasks: sentiment analysis, translation, chatbots, summarization and speech recognition.\nKey ideas: tokenization, Bag of Words, TF-IDF, embeddings, and models like BERT and GPT."},
+{k:["prompt","prompts","prompt engineering"],a:"Prompt engineering is writing clear and specific instructions so AI tools give better answers.\nTips: give context, state the task clearly, mention the format you want and add an example."},
+{k:["data types","data type","int","float","string","list","tuple","dictionary","dict","set"],a:"Python data types: int (whole numbers), float (decimals), str (text), bool (True or False), list (ordered, changeable), tuple (ordered, fixed), set (unique values), dict (key-value pairs).\nUse type() to check the type of a value."},
+{k:["loop","loops","for loop","while loop","break","continue"],a:"Loops repeat code. A for loop runs a known number of times, for example for i in range(1, 6). A while loop runs as long as a condition is True.\nbreak stops the loop, and continue skips the current iteration."},
+{k:["if else","if-else","elif","conditional","conditionals","condition"],a:"Conditional statements make decisions in Python: if runs code when a condition is True, elif checks more conditions, and else runs when all are False.\nExample: if marks >= 50: print(\"Pass\") else: print(\"Fail\")"},
+{k:["function","functions","def","return"],a:"A function is a reusable block of code made with def. It can take parameters (even default ones) and send back a value with return.\nExample: def add(a, b): return a + b"},
+{k:["operator","operators","arithmetic","logical operator"],a:"Python operators: arithmetic (+, -, *, /, %, **, //), relational (<, >, ==, !=), logical (and, or, not), assignment (=, +=), membership (in) and identity (is)."},
+{k:["python","variable","variables","keyword","keywords"],a:"Python is a simple, high-level language used in AI, web development and automation.\nBasics: variables (store data), data types, operators, if-elif-else, loops (for, while) and functions (def)."},
+{k:["agent","agents","ai agent","logic-based","learning agent"],a:"An AI agent senses its environment, decides using rules or learned patterns, and then acts.\nLogic-based agents follow if-then rules (like a smart thermostat). Learning agents improve with data (like self-driving cars)."},
+{k:["botpress","chatbot","chatbots","bot"],a:"A chatbot is a program that talks with users through text or voice. Botpress is an open-source platform with a visual flow builder for making chatbots.\nI am a rule-based chatbot: I match keywords in your message to ready answers."},
+{k:["ethics","ethical","bias","safety","privacy"],a:"AI ethics means building AI that is fair, safe and transparent. Key issues: bias in data, privacy, job impact and misuse such as deepfakes. Good AI should be explainable and used responsibly."},
+{k:["study tips","study tip","how to study","exam tips","exam","revision"],a:"Quick study tips:\n• Study in short sessions of 25 minutes with 5-minute breaks\n• Write short notes in your own words\n• Practise Python code instead of only reading it\n• Revise a little every day before exams"},
+{k:["sdg","sdg 4","quality education","sustainable"],a:"SDG 4 is Quality Education, a UN goal to give everyone inclusive and good-quality learning. StudyBuddy supports it by giving students quick, free help with their IT topics."},
+{k:["help","what can you do","topics"],a:"You can ask me about:\n• AI and AI agents\n• Machine learning (supervised, unsupervised, reinforcement)\n• Neural networks and deep learning\n• Activation functions\n• NLP, BERT and GPT\n• Prompt engineering\n• Python (data types, loops, functions)\n• Chatbots and Botpress\n• Study tips and SDG 4"},
+{k:["thanks","thank you","thx"],a:"You’re welcome! Ask me anything else whenever you like."},
+{k:["bye","goodbye","see you"],a:"Bye! All the best for your studies."},
+{k:["ai","artificial intelligence"],a:"AI (Artificial Intelligence) means machines that can think, learn and make decisions like humans. Examples: voice assistants, recommendations, self-driving cars and medical diagnosis.\nAI is the big field, machine learning is a part of it, and deep learning is a part of machine learning."}
+];
+var FB="Sorry, I didn’t understand that. Try asking about AI, machine learning, neural networks, NLP or Python, or type “help”.";
+var log=document.getElementById("log"),inp=document.getElementById("in"),chips=document.getElementById("chips");
+function add(t,c){var d=document.createElement("div");d.className="m "+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function reply(q){var s=q.toLowerCase();for(var i=0;i<I.length;i++){for(var j=0;j<I[i].k.length;j++){var r=new RegExp("\\b"+I[i].k[j]+"\\b");if(r.test(s))return I[i].a}}return FB}
+function ask(q){q=q.trim();if(!q)return;add(q,"me");inp.value="";var t=add("Typing…","bot typing");setTimeout(function(){t.remove();add(reply(q),"bot")},450)}
+CH.forEach(function(c){var b=document.createElement("button");b.className="chip";b.textContent=c;b.onclick=function(){ask(c)};chips.appendChild(b)});
+document.getElementById("go").onclick=function(){ask(inp.value)};
+inp.addEventListener("keydown",function(e){if(e.key==="Enter")ask(inp.value)});
+add("Hi! I’m StudyBuddy, your study helper. Tap a topic below or type your question.","bot");
+</script>
+</body>
+</html>
